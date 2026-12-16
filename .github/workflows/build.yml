@@ -5,7 +5,8 @@ on:
     branches: [main]
 
 jobs:
-  probe:
+  test:
+    name: test (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -16,5 +17,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Report runner
-        run: python -c "import platform,sys; print(platform.platform()); print(sys.version)"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Generate fixtures
+        run: python fixtures/make_geometry_probe.py fixtures/geometry_probe.pdf
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest tests -q
